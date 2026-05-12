@@ -1,0 +1,205 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+.card {
+    border-radius: 14px;
+}
+
+.badge {
+    font-size: 0.85rem;
+    padding: 0.5em 0.7em;
+}
+
+.table td,
+.table th {
+    vertical-align: middle;
+}
+
+body {
+    background: linear-gradient(180deg, #f4f7fb 0%, #eef2f7 100%);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.navbar {
+    background: #ffffff !important;
+    border-bottom: 1px solid #e5e7eb !important;
+}
+
+.navbar-brand {
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: #0f172a !important;
+}
+
+.nav-link {
+    font-weight: 500;
+}
+
+.card {
+    border: none;
+    border-radius: 18px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+.card-body {
+    padding: 1.5rem;
+}
+
+.badge {
+    font-size: 0.85rem;
+    padding: 0.55em 0.8em;
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+.table {
+    background: white;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+    .table th {
+        background: #f8fafc;
+        color: #0f172a;
+        font-weight: 700;
+    }
+
+    .table td,
+    .table th {
+        vertical-align: middle;
+    }
+
+.btn-primary {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    border: none;
+    border-radius: 12px;
+    font-weight: 600;
+}
+
+    .btn-primary:hover {
+        background: linear-gradient(135deg, #1d4ed8, #1e40af);
+    }
+
+.btn-outline-primary {
+    border-radius: 12px;
+    font-weight: 600;
+}
+
+.form-control,
+.form-select {
+    border-radius: 12px;
+    padding: 0.75rem 0.95rem;
+    border: 1px solid #dbe2ea;
+    box-shadow: none;
+}
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.12);
+    }
+
+.page-section-title {
+    font-size: 2.25rem;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.panel-strip {
+    background: linear-gradient(90deg, #eff6ff, #f8fafc);
+    border: 1px solid #dbeafe;
+    border-radius: 14px;
+    padding: 0.9rem 1.2rem;
+}
+
+.dashboard-card h6 {
+    font-size: 1rem;
+    letter-spacing: 0.2px;
+}
+
+.dashboard-card h2 {
+    font-size: 3rem;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.dashboard-card {
+    position: relative;
+    overflow: hidden;
+}
+
+    .dashboard-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 6px;
+        background: linear-gradient(90deg, #2563eb, #38bdf8);
+    }
+
+.navbar {
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+}
+
+.nav-link {
+    position: relative;
+}
+
+    .nav-link:hover {
+        color: #2563eb !important;
+    }
+
+.navbar-brand {
+    letter-spacing: -0.5px;
+}
+
+.page-section-title {
+    font-size: 2.6rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.8px;
+    margin-bottom: 1rem;
+}
+
+.dashboard-card {
+    position: relative;
+    overflow: hidden;
+}
+
+    .dashboard-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 5px;
+        background: linear-gradient(90deg, #2563eb, #38bdf8);
+    }
+
+.page-auth-title {
+    font-size: 2.4rem;
+    font-weight: 800;
+    color: #0f172a;
+}
+

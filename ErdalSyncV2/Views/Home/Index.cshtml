@@ -1,0 +1,171 @@
+﻿@model ErdalSyncV2.Models.ViewModels.DashboardViewModel?
+
+@{
+    ViewData["Title"] = "Dashboard";
+    bool isOwner = Model?.RoleName == "Owner";
+    bool isDestek = Model?.RoleName == "Destek";
+    bool isYazilimci = Model?.RoleName == "Yazilimci";
+}
+
+@if (User.Identity != null && User.Identity.IsAuthenticated && Model != null)
+{
+    <div class="container mt-4">
+        <div class="mb-4">
+            <h1 class="page-section-title">Hoş geldin, @Model.FullName</h1>
+            <p class="text-muted mb-0">Proje: @Model.ProjectName</p>
+            <p class="text-muted">Rol: @Model.RoleName</p>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-md-3">
+                <div class="card shadow-sm border-0 h-100 dashboard-card">
+                    <div class="card-body p-4">
+                        <h6 class="text-muted mb-2">Toplam Ticket</h6>
+                        <h2 class="fw-bold mb-0">@Model.TotalTickets</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card shadow-sm border-0 h-100 dashboard-card">
+                    <div class="card-body p-4">
+                        <h6 class="text-muted mb-2">Açık Ticket</h6>
+                        <h2 class="fw-bold mb-0">@Model.OpenTickets</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card shadow-sm border-0 h-100 dashboard-card">
+                    <div class="card-body p-4">
+                        <h6 class="text-muted mb-2">İşlemde</h6>
+                        <h2 class="fw-bold mb-0">@Model.InProgressTickets</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card shadow-sm border-0 h-100 dashboard-card">
+                    <div class="card-body p-4">
+                        <h6 class="text-muted mb-2">Çözüldü</h6>
+                        <h2 class="fw-bold mb-0">@Model.ResolvedTickets</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            @if (isOwner)
+            {
+                <div class="col-md-3">
+                    <div class="card shadow-sm border-0 h-100 dashboard-card">
+                        <div class="card-body p-4">
+                            <h6 class="text-muted mb-2">Kapalı Ticket</h6>
+                            <h2 class="fw-bold mb-0">@Model.ClosedTickets</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="card shadow-sm border-0 h-100 dashboard-card">
+                        <div class="card-body p-4">
+                            <h6 class="text-muted mb-2">Toplam Kullanıcı</h6>
+                            <h2 class="fw-bold mb-0">@Model.TotalUsers</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="card shadow-sm border-0 h-100 dashboard-card">
+                        <div class="card-body p-4">
+                            <h6 class="text-muted mb-2">Destek Kullanıcıları</h6>
+                            <h2 class="fw-bold mb-0">@Model.TotalDestekUsers</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="card shadow-sm border-0 h-100 dashboard-card">
+                        <div class="card-body p-4">
+                            <h6 class="text-muted mb-2">Yazılımcı Kullanıcıları</h6>
+                            <h2 class="fw-bold mb-0">@Model.TotalYazilimciUsers</h2>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @if (isDestek)
+            {
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-0 h-100 dashboard-card">
+                        <div class="card-body p-4">
+                            <h6 class="text-muted mb-2">Kapatılmayı Bekleyen</h6>
+                            <h2 class="fw-bold mb-0">@Model.PendingCloseTickets</h2>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @if (isYazilimci)
+            {
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-0 h-100 dashboard-card">
+                        <div class="card-body p-4">
+                            <h6 class="text-muted mb-2">Bana Atanan Ticket</h6>
+                            <h2 class="fw-bold mb-0">@Model.MyAssignedTickets</h2>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @if (isOwner)
+            {
+                <div class="col-md-3">
+                    <div class="card shadow-sm border-0 h-100 dashboard-card">
+                        <div class="card-body p-4">
+                            <h6 class="text-muted mb-2">Toplam Log</h6>
+                            <h2 class="fw-bold mb-0">@Model.TotalLogs</h2>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="mt-4 d-flex flex-wrap gap-2">
+            <a asp-controller="Tickets" asp-action="Index" class="btn btn-outline-primary">
+                Destek Kayıtları
+            </a>
+
+            @if (isOwner || isDestek)
+            {
+                <a asp-controller="Tickets" asp-action="Create" class="btn btn-primary">
+                    Yeni Kayır
+                </a>
+            }
+
+            @if (isOwner)
+            {
+                <a asp-controller="ProjectUsers" asp-action="Index" class="btn btn-outline-secondary">
+                    Kullanıcılar
+                </a>
+
+                <a asp-controller="ProjectUsers" asp-action="Create" class="btn btn-dark">
+                    Kullanıcı Ekle
+                </a>
+            }
+            @if (isOwner)
+            {
+                <a asp-controller="TicketLogs" asp-action="Index" class="btn btn-outline-dark">
+                    İşlem Kayıtları
+                </a>
+            }
+        </div>
+    </div>
+}
+else
+{
+    <div class="text-center mt-5">
+        <h1 class="display-4">Welcome</h1>
+        <p>Bu sisteme giriş yaparak proje paneline erişebilirsiniz.</p>
+    </div>
+}

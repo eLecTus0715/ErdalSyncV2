@@ -1,0 +1,150 @@
+﻿@model ErdalSyncV2.Models.ViewModels.TicketIndexViewModel
+@using ErdalSyncV2.Models.Enums
+
+@{
+    ViewData["Title"] = "Ticketlar";
+    bool canCreate = Model.CurrentUserRole == "Owner" || Model.CurrentUserRole == "Destek";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="page-section-title">Ticketlar</h2>
+        @if (canCreate)
+        {
+            <a asp-controller="Tickets" asp-action="Create" class="btn btn-primary">
+                Yeni Ticket
+            </a>
+        }
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form method="get" asp-action="Index">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Arama</label>
+                        <input asp-for="Filter.SearchText" class="form-control" placeholder="Başlık veya açıklama ara..." />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Öncelik</label>
+                        <select asp-for="Filter.PriorityId" class="form-select">
+                            <option value="">Tümü</option>
+                            <option value="1">Düşük</option>
+                            <option value="2">Orta</option>
+                            <option value="3">Yüksek</option>
+                            <option value="4">Kritik</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Durum</label>
+                        <select asp-for="Filter.Status" class="form-select">
+                            <option value="">Tümü</option>
+                            <option value="@TicketStatus.Open">Açık</option>
+                            <option value="@TicketStatus.InProgress">İşlemde</option>
+                            <option value="@TicketStatus.Resolved">Çözüldü</option>
+                            <option value="@TicketStatus.Closed">Kapatıldı</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-outline-primary w-100">Filtrele</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (!Model.Tickets.Any())
+    {
+        <div class="alert alert-info">
+            Bu filtreye uygun ticket bulunamadı.
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <table class="table table-bordered table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Başlık</th>
+                            <th>Öncelik</th>
+                            <th>Durum</th>
+                            <th>Oluşturan</th>
+                            <th>Atanan</th>
+                            <th>Oluşturulma</th>
+                            <th>Son İşlem</th>
+                            <th>İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var ticket in Model.Tickets)
+                        {
+                            <tr>
+                                <td>@ticket.Id</td>
+                                <td>@ticket.Title</td>
+                                <td>
+                                    @switch (ticket.PriorityId)
+                                    {
+                                        case 1:
+                                            <span class="badge bg-secondary">Düşük</span>
+                                            break;
+                                        case 2:
+                                            <span class="badge bg-primary">Orta</span>
+                                            break;
+                                        case 3:
+                                            <span class="badge bg-warning text-dark">Yüksek</span>
+                                            break;
+                                        case 4:
+                                            <span class="badge bg-danger">Kritik</span>
+                                            break;
+                                        default:
+                                            <span class="badge bg-light text-dark">@ticket.PriorityName</span>
+                                            break;
+                                    }
+                                </td>
+
+                                <td>
+                                    @switch (ticket.Status)
+                                    {
+                                        case ErdalSyncV2.Models.Enums.TicketStatus.Open:
+                                            <span class="badge bg-info text-dark">Açık</span>
+                                            break;
+                                        case ErdalSyncV2.Models.Enums.TicketStatus.InProgress:
+                                            <span class="badge bg-primary">İşlemde</span>
+                                            break;
+                                        case ErdalSyncV2.Models.Enums.TicketStatus.Resolved:
+                                            <span class="badge bg-warning text-dark">Çözüldü</span>
+                                            break;
+                                        case ErdalSyncV2.Models.Enums.TicketStatus.Closed:
+                                            <span class="badge bg-success">Kapatıldı</span>
+                                            break;
+                                    }
+                                </td>
+                                <td>@ticket.CreatedByUserEmail</td>
+                                <td>@(string.IsNullOrEmpty(ticket.AssignedToUserEmail) ? "-" : ticket.AssignedToUserEmail)</td>
+                                <td>@ticket.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td>@ticket.LastActionAt.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td>
+                                    <a asp-controller="Tickets" asp-action="Details" asp-route-id="@ticket.Id" class="btn btn-sm btn-outline-primary">
+                                        Detay
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

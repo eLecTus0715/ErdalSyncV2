@@ -1,0 +1,87 @@
+﻿@model List<ErdalSyncV2.Models.ViewModels.TicketLogListItemViewModel>
+
+@{
+    ViewData["Title"] = "Ticket Logları";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="page-section-title">Ticket Logları</h2>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            Henüz log kaydı bulunmuyor.
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Ticket</th>
+                                <th>Kullanıcı</th>
+                                <th>Log Tipi</th>
+                                <th>Mesaj</th>
+                                <th>Eski Değer</th>
+                                <th>Yeni Değer</th>
+                                <th>Tarih</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>@item.Id</td>
+                                    <td>
+                                        <strong>#@item.TicketId</strong><br />
+                                        <span>@item.TicketTitle</span>
+                                    </td>
+                                    <td>@item.UserName</td>
+                                    <td>
+                                        @switch (item.LogType)
+                                        {
+                                            case "Create":
+                                                <span class="badge bg-primary">Oluşturma</span>
+                                                break;
+                                            case "Comment":
+                                                <span class="badge bg-info text-dark">Yorum</span>
+                                                break;
+                                            case "Assign":
+                                                <span class="badge bg-secondary">Atama</span>
+                                                break;
+                                            case "StatusChange":
+                                                <span class="badge bg-warning text-dark">Durum Değişikliği</span>
+                                                break;
+                                            case "Close":
+                                                <span class="badge bg-danger">Kapatma</span>
+                                                break;
+                                            case "Reopen":
+                                                <span class="badge bg-success">Yeniden Açma</span>
+                                                break;
+                                            case "Attachment":
+                                                <span class="badge bg-dark">Dosya</span>
+                                                break;
+                                            default:
+                                                <span class="badge bg-light text-dark">@item.LogType</span>
+                                                break;
+                                        }
+                                    </td>
+                                    <td>@item.Message</td>
+                                    <td>@(string.IsNullOrWhiteSpace(item.OldValue) ? "-" : item.OldValue)</td>
+                                    <td>@(string.IsNullOrWhiteSpace(item.NewValue) ? "-" : item.NewValue)</td>
+                                    <td>@item.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>

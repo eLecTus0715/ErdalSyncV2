@@ -1,0 +1,249 @@
+﻿@model ErdalSyncV2.Models.ViewModels.TicketDetailViewModel
+
+@{
+    ViewData["Title"] = "Ticket Detayı";
+    bool isOwner = Model.CurrentUserRole == "Owner";
+    bool isDestek = Model.CurrentUserRole == "Destek";
+    bool isYazilimci = Model.CurrentUserRole == "Yazilimci";
+}
+
+<div class="container mt-4">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Ticket Detayı #@Model.Id</h2>
+        <a asp-controller="Tickets" asp-action="Index" class="btn btn-outline-secondary">Listeye Dön</a>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h3>@Model.Title</h3>
+            <p class="text-muted mb-2">@Model.Description</p>
+
+            <div class="row mt-4">
+                Model.Priority
+
+                <div class="col-md-4 mb-2">
+                    <strong>Durum:</strong>
+                    @switch (Model.Status)
+                    {
+                        case ErdalSyncV2.Models.Enums.TicketStatus.Open:
+                            <span class="badge bg-info text-dark">Açık</span>
+                            break;
+                        case ErdalSyncV2.Models.Enums.TicketStatus.InProgress:
+                            <span class="badge bg-primary">İşlemde</span>
+                            break;
+                        case ErdalSyncV2.Models.Enums.TicketStatus.Resolved:
+                            <span class="badge bg-warning text-dark">Çözüldü</span>
+                            break;
+                        case ErdalSyncV2.Models.Enums.TicketStatus.Closed:
+                            <span class="badge bg-success">Kapatıldı</span>
+                            break;
+                    }
+                </div>
+                <div class="col-md-4 mb-2"><strong>Oluşturan:</strong> @Model.CreatedByUserEmail</div>
+                <div class="col-md-4 mb-2"><strong>Atanan:</strong> @(string.IsNullOrEmpty(Model.AssignedToUserEmail) ? "-" : Model.AssignedToUserEmail)</div>
+                <div class="col-md-4 mb-2"><strong>Oluşturulma:</strong> @Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</div>
+                <div class="col-md-4 mb-2"><strong>Son İşlem:</strong> @Model.LastActionAt.ToString("dd.MM.yyyy HH:mm")</div>
+            </div>
+        </div>
+    </div>
+
+    @if ((isOwner || isDestek) && Model.DeveloperOptions.Any())
+    {
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h5 class="fw-bold mb-3">Yazılımcı Ata</h5>
+                <form asp-action="AssignDeveloper" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="TicketId" value="@Model.Id" />
+
+                    <div class="row g-2">
+                        <div class="col-md-9">
+                            <select name="AssignedToUserId" class="form-select">
+                                <option value="">Yazılımcı Seçiniz</option>
+                                @foreach (var dev in Model.DeveloperOptions)
+                                {
+                                    <option value="@dev.UserId">@dev.FullName (@dev.Email)</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <button type="submit" class="btn btn-primary w-100">Ata</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    }
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="fw-bold mb-3">Durum İşlemleri</h5>
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                @if ((isOwner || isYazilimci) && Model.AssignedToUserId != null && Model.Status != ErdalSyncV2.Models.Enums.TicketStatus.Resolved && Model.Status != ErdalSyncV2.Models.Enums.TicketStatus.Closed)
+                {
+                    <form asp-action="MarkResolved" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <button type="submit" class="btn btn-warning">Resolved Yap</button>
+                    </form>
+                }
+
+                @if ((isOwner || isDestek) && Model.Status == ErdalSyncV2.Models.Enums.TicketStatus.Resolved)
+                {
+                    <form asp-action="Close" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <button type="submit" class="btn btn-danger">Close Yap</button>
+                    </form>
+                }
+
+                @if (isOwner && Model.Status == ErdalSyncV2.Models.Enums.TicketStatus.Closed)
+                {
+                    <form asp-action="Reopen" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <button type="submit" class="btn btn-success">Yeniden Aç</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="fw-bold mb-3">Dosya Yükle</h5>
+            <form asp-action="UploadAttachment" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="TicketId" value="@Model.Id" />
+
+                <div class="row g-2">
+                    <div class="col-md-9">
+                        <input type="file" name="File" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-primary w-100">Yükle</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="fw-bold mb-3">Not Ekle</h5>
+            <form asp-action="AddComment" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="TicketId" value="@Model.Id" />
+                <div class="mb-3">
+                    <textarea name="CommentText" class="form-control" rows="4" placeholder="Ticket hakkında not yazın..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Not Ekle</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="fw-bold mb-3">Ek Dosyalar</h5>
+
+            @if (!Model.Attachments.Any())
+            {
+                <div class="alert alert-light mt-3 mb-0">
+                    Henüz dosya eklenmedi.
+                </div>
+            }
+            else
+            {
+                <div class="mt-3">
+                    @foreach (var file in Model.Attachments)
+                    {
+                        <div class="border rounded p-3 mb-3 d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>@file.OriginalFileName</strong><br />
+                                <small class="text-muted">
+                                    Yükleyen: @file.UploadedByUserEmail - @file.CreatedAt.ToString("dd.MM.yyyy HH:mm")
+                                </small>
+                            </div>
+                            <div>
+                                <a href="@file.FilePath" target="_blank" class="btn btn-sm btn-outline-primary">
+                                    Görüntüle
+                                </a>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h5 class="fw-bold mb-3">Notlar</h5>
+
+            @if (!Model.Comments.Any())
+            {
+                <div class="alert alert-light mt-3 mb-0">
+                    Henüz not eklenmedi.
+                </div>
+            }
+            else
+            {
+                <div class="mt-3">
+                    @foreach (var comment in Model.Comments)
+                    {
+                        <div class="border rounded p-3 mb-3">
+                            <div class="d-flex justify-content-between">
+                                <strong>@comment.UserEmail</strong>
+                                <small class="text-muted">@comment.CreatedAt.ToString("dd.MM.yyyy HH:mm")</small>
+                            </div>
+                            <div class="mt-2">
+                                @comment.CommentText
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm mt-4">
+    <div class="card-body">
+        <h5 class="fw-bold mb-3">İşlem Geçmişi</h5>
+
+        @if (!Model.Logs.Any())
+        {
+            <div class="alert alert-light mt-3 mb-0">
+                Henüz log kaydı yok.
+            </div>
+        }
+        else
+        {
+            <div class="mt-3">
+                @foreach (var log in Model.Logs)
+                {
+                    <div class="border rounded p-3 mb-3">
+                        <div class="d-flex justify-content-between">
+                            <strong>@log.UserEmail</strong>
+                            <small class="text-muted">@log.CreatedAt.ToString("dd.MM.yyyy HH:mm")</small>
+                        </div>
+                        <div class="mt-2">
+                            <span class="badge bg-secondary me-2">@log.LogType</span>
+                            @log.Message
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
